@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ESCO AI CRM{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h2">
+            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+        </h1>
+        <p class="text-muted">Overview of your CRM activities</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h3 class="card-title">{{ total_contacts }}</h3>
+                <p class="card-text text-muted">Total Contacts</p>
+                <a href="{{ url_for('contacts') }}" class="btn btn-outline-primary btn-sm">View All</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-handshake fa-2x text-warning mb-2"></i>
+                <h3 class="card-title">{{ total_deals }}</h3>
+                <p class="card-text text-muted">Total Deals</p>
+                <a href="{{ url_for('deals') }}" class="btn btn-outline-warning btn-sm">View All</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-trophy fa-2x text-success mb-2"></i>
+                <h3 class="card-title">{{ won_deals }}</h3>
+                <p class="card-text text-muted">Won Deals</p>
+                <a href="{{ url_for('deals', status='Won') }}" class="btn btn-outline-success btn-sm">View Won</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Contacts -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-users me-2"></i>Recent Contacts
+                </h5>
+                <a href="{{ url_for('new_contact') }}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Add Contact
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_contacts %}
+                    <div class="list-group list-group-flush">
+                        {% for contact in recent_contacts %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center bg-transparent border-0 px-0">
+                                <div>
+                                    <strong>{{ contact.name }}</strong><br>
+                                    <small class="text-muted">{{ contact.company or 'No Company' }}</small>
+                                </div>
+                                <small class="text-muted">{{ contact.created_at.strftime('%m/%d') }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-3">No contacts yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Deals -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-handshake me-2"></i>Recent Deals
+                </h5>
+                <a href="{{ url_for('new_deal') }}" class="btn btn-sm btn-warning">
+                    <i class="fas fa-plus"></i> Add Deal
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_deals %}
+                    <div class="list-group list-group-flush">
+                        {% for deal in recent_deals %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center bg-transparent border-0 px-0">
+                                <div>
+                                    <strong>{{ deal.title }}</strong>
+                                    <span class="badge bg-{{ deal.status_class }} ms-2">{{ deal.status }}</span><br>
+                                    <small class="text-muted">{{ deal.contact.name }}</small>
+                                </div>
+                                <div class="text-end">
+                                    {% if deal.value %}
+                                        <small class="text-success">${{ deal.value }}</small><br>
+                                    {% endif %}
+                                    <small class="text-muted">{{ deal.created_at.strftime('%m/%d') }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-3">No deals yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Interactions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-comments me-2"></i>Recent Interactions
+                </h5>
+                <a href="{{ url_for('new_interaction') }}" class="btn btn-sm btn-info">
+                    <i class="fas fa-plus"></i> Log Interaction
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_interactions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Subject</th>
+                                    <th>Contact/Deal</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for interaction in recent_interactions %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-secondary">{{ interaction.type }}</span>
+                                        </td>
+                                        <td>{{ interaction.subject }}</td>
+                                        <td>
+                                            {% if interaction.contact %}
+                                                <i class="fas fa-user me-1"></i>{{ interaction.contact.name }}
+                                            {% endif %}
+                                            {% if interaction.deal %}
+                                                <i class="fas fa-handshake me-1"></i>{{ interaction.deal.title }}
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ interaction.created_at.strftime('%m/%d/%Y %I:%M %p') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-3">No interactions yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

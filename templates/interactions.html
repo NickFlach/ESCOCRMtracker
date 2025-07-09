@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Interactions - ESCO AI CRM{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h2">
+            <i class="fas fa-comments me-2"></i>Interactions
+        </h1>
+    </div>
+    <div class="col-auto">
+        <a href="{{ url_for('new_interaction') }}" class="btn btn-info">
+            <i class="fas fa-plus me-1"></i>Log Interaction
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="row mb-3">
+    <div class="col-md-4">
+        <form method="GET" class="d-flex">
+            <input type="text" name="search" class="form-control" placeholder="Search interactions..." value="{{ search }}">
+            <input type="hidden" name="type" value="{{ type_filter }}">
+            <button type="submit" class="btn btn-outline-secondary ms-2">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <form method="GET">
+            <input type="hidden" name="search" value="{{ search }}">
+            <select name="type" class="form-select" onchange="this.form.submit()">
+                <option value="">All Types</option>
+                <option value="Call" {% if type_filter == 'Call' %}selected{% endif %}>Phone Call</option>
+                <option value="Email" {% if type_filter == 'Email' %}selected{% endif %}>Email</option>
+                <option value="Meeting" {% if type_filter == 'Meeting' %}selected{% endif %}>Meeting</option>
+                <option value="Note" {% if type_filter == 'Note' %}selected{% endif %}>Note</option>
+            </select>
+        </form>
+    </div>
+    {% if search or type_filter %}
+        <div class="col-md-4">
+            <a href="{{ url_for('interactions') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-times me-1"></i>Clear Filters
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Interactions List -->
+<div class="card">
+    <div class="card-body">
+        {% if interactions %}
+            {% for interaction in interactions %}
+                <div class="border-bottom pb-3 mb-3 {% if loop.last %}border-0 pb-0 mb-0{% endif %}">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-secondary me-2">{{ interaction.type }}</span>
+                                <h6 class="mb-0">{{ interaction.subject }}</h6>
+                            </div>
+                            {% if interaction.notes %}
+                                <p class="text-muted mb-2">{{ interaction.notes }}</p>
+                            {% endif %}
+                            <div class="small text-muted">
+                                {% if interaction.contact %}
+                                    <i class="fas fa-user me-1"></i>{{ interaction.contact.name }}
+                                    {% if interaction.contact.company %}({{ interaction.contact.company }}){% endif %}
+                                {% endif %}
+                                {% if interaction.deal %}
+                                    {% if interaction.contact %} • {% endif %}
+                                    <i class="fas fa-handshake me-1"></i>{{ interaction.deal.title }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <div class="mb-2">
+                                <small class="text-muted">{{ interaction.created_at.strftime('%m/%d/%Y %I:%M %p') }}</small>
+                            </div>
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmDelete('interaction', {{ interaction.id }}, '{{ interaction.subject }}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No interactions found</h4>
+                {% if search or type_filter %}
+                    <p class="text-muted">No interactions match your filter criteria.</p>
+                    <a href="{{ url_for('interactions') }}" class="btn btn-secondary">Clear Filters</a>
+                {% else %}
+                    <p class="text-muted">Start by logging your first interaction.</p>
+                    <a href="{{ url_for('new_interaction') }}" class="btn btn-info">Log Interaction</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteItemName"></strong>?</p>
+                <p class="text-muted small">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

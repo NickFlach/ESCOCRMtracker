@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Deals - ESCO AI CRM{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="h2">
+            <i class="fas fa-handshake me-2"></i>Deals
+        </h1>
+    </div>
+    <div class="col-auto">
+        <a href="{{ url_for('new_deal') }}" class="btn btn-warning">
+            <i class="fas fa-plus me-1"></i>Add Deal
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="row mb-3">
+    <div class="col-md-4">
+        <form method="GET" class="d-flex">
+            <input type="text" name="search" class="form-control" placeholder="Search deals..." value="{{ search }}">
+            <input type="hidden" name="status" value="{{ status_filter }}">
+            <button type="submit" class="btn btn-outline-secondary ms-2">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+    <div class="col-md-4">
+        <form method="GET">
+            <input type="hidden" name="search" value="{{ search }}">
+            <select name="status" class="form-select" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                <option value="Prospect" {% if status_filter == 'Prospect' %}selected{% endif %}>Prospect</option>
+                <option value="Proposal Sent" {% if status_filter == 'Proposal Sent' %}selected{% endif %}>Proposal Sent</option>
+                <option value="Won" {% if status_filter == 'Won' %}selected{% endif %}>Won</option>
+                <option value="Lost" {% if status_filter == 'Lost' %}selected{% endif %}>Lost</option>
+            </select>
+        </form>
+    </div>
+    {% if search or status_filter %}
+        <div class="col-md-4">
+            <a href="{{ url_for('deals') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-times me-1"></i>Clear Filters
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Deals Table -->
+<div class="card">
+    <div class="card-body">
+        {% if deals %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Contact</th>
+                            <th>Value</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for deal in deals %}
+                            <tr>
+                                <td>
+                                    <strong>{{ deal.title }}</strong>
+                                    {% if deal.description %}
+                                        <br><small class="text-muted">{{ deal.description[:50] }}{% if deal.description|length > 50 %}...{% endif %}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong>{{ deal.contact.name }}</strong><br>
+                                    <small class="text-muted">{{ deal.contact.company or 'No Company' }}</small>
+                                </td>
+                                <td>
+                                    {% if deal.value %}
+                                        <span class="text-success">${{ "{:,.2f}".format(deal.value) }}</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ deal.status_class }}">{{ deal.status }}</span>
+                                </td>
+                                <td>{{ deal.created_at.strftime('%m/%d/%Y') }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('edit_deal', id=deal.id) }}" class="btn btn-outline-secondary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-outline-danger" onclick="confirmDelete('deal', {{ deal.id }}, '{{ deal.title }}')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-handshake fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No deals found</h4>
+                {% if search or status_filter %}
+                    <p class="text-muted">No deals match your filter criteria.</p>
+                    <a href="{{ url_for('deals') }}" class="btn btn-secondary">Clear Filters</a>
+                {% else %}
+                    <p class="text-muted">Start by adding your first deal.</p>
+                    <a href="{{ url_for('new_deal') }}" class="btn btn-warning">Add Deal</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteItemName"></strong>?</p>
+                <p class="text-muted small">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

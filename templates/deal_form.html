@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - ESCO AI CRM{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-handshake me-2"></i>{{ title }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else "")) }}
+                        {% if form.title.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.title.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows="3") }}
+                        <div class="form-text">Optional description of the deal</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.value.label(class="form-label") }}
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                {{ form.value(class="form-control" + (" is-invalid" if form.value.errors else "")) }}
+                            </div>
+                            {% if form.value.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.value.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            {{ form.status.label(class="form-label") }}
+                            {{ form.status(class="form-select" + (" is-invalid" if form.status.errors else "")) }}
+                            {% if form.status.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.status.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.contact_id.label(class="form-label") }}
+                        {{ form.contact_id(class="form-select" + (" is-invalid" if form.contact_id.errors else "")) }}
+                        {% if form.contact_id.errors %}
+                            <div class="invalid-feedback">
+                                {% for error in form.contact_id.errors %}{{ error }}{% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            Don't see the contact you need? 
+                            <a href="{{ url_for('new_contact') }}" target="_blank">Add a new contact</a>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('deals') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Deals
+                        </a>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save me-1"></i>Save Deal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Focus on first input
+    const firstInput = document.querySelector('input[type="text"]');
+    if (firstInput) {
+        firstInput.focus();
+    }
+    
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const titleField = document.getElementById('title');
+        const contactField = document.getElementById('contact_id');
+        
+        if (!titleField.value.trim()) {
+            e.preventDefault();
+            titleField.classList.add('is-invalid');
+            titleField.focus();
+            return;
+        }
+        
+        if (!contactField.value) {
+            e.preventDefault();
+            contactField.classList.add('is-invalid');
+            contactField.focus();
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}
